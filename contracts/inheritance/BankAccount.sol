@@ -8,8 +8,9 @@ contract BankAccount {
     struct Account {
         uint256 balance;
         bool isActive;
+        uint256 depositTime;
     }
-    //
+    // --- ---
     address public bankOwner;
     struct Bank {
         address owner;
@@ -25,12 +26,10 @@ contract BankAccount {
         require(accounts[msg.sender].isActive, "Account not registered");
     _;
     }
-   
     // Constructor 
     constructor () {
         bankOwner = msg.sender;
     }
-
     // Fucntions 
     function createBAnkDetails(string memory _bankName) external {
         require(bankOwner == msg.sender, "You ar no the owner");
@@ -41,12 +40,14 @@ contract BankAccount {
     // Create Account ---
     function createAccount() external {
         require(!accounts[msg.sender].isActive, "Already have account");
-        accounts[msg.sender] = Account(0, true);       
+        accounts[msg.sender] = Account(0, true, 0);       
     }
     // Deposit --- 
     function deposit() public payable virtual onlyRegistered{
         if(msg.value <= 0) {revert("Amount must be Greatr then zero");}
         accounts[msg.sender].balance += msg.value;
+        
+        accounts[msg.sender].depositTime = block.timestamp;
     }
 
     // withdrawl ----
@@ -83,5 +84,30 @@ contract CurrentAccount is BankAccount {
             }else {revert("check teh Balance you need 1 ether ");
             }}else{revert("check teh Balance ");
         }  
+    }
+}
+
+
+contract SavingAccount is BankAccount {
+
+    uint256 public interestRate = 5;
+
+    // Deposit
+    function deposit() public payable override {
+        super.deposit();
+    }
+
+    // Withdraw
+    function withdraw(uint amount) public override {
+        super.withdraw(amount);
+    }
+
+    // Calculate interest
+    function getInterestRate() public view returns (uint256) {
+        uint256 timePassed = block.timestamp - accounts[msg.sender].depositTime;
+
+        uint256 interest = (accounts[msg.sender].balance * interestRate * timePassed) / (100 * 365 days);
+
+        return interest;
     }
 }
