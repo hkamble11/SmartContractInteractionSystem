@@ -3,6 +3,7 @@
 pragma solidity ^0.8.26;
 
 import "./BankAccount.sol";
+import "../libraries/BankUtils.sol";
 contract SavingAccount is BankAccount {
 
     uint256 public interestRate = 5;
@@ -20,9 +21,7 @@ contract SavingAccount is BankAccount {
     // Calculate interest
     function getInterestRate() public view returns (uint256) {
         uint256 timePassed = block.timestamp - accounts[msg.sender].depositTime;
+      return BankUtils.calculateInterest(accounts[msg.sender].balance, interestRate, timePassed);
 
-        uint256 interest = (accounts[msg.sender].balance * interestRate * timePassed) / (100 * 365 days);
-
-        return interest;
     }
 }

@@ -3,6 +3,7 @@
 pragma solidity ^0.8.26;
 
 import "../interaction/AccountInterface.sol";
+import "../libraries/BankUtils.sol";
 
 contract BankAccount is AccountInterface{
      // Struct 
@@ -45,7 +46,7 @@ contract BankAccount is AccountInterface{
     }
     // Deposit --- 
     function deposit() public payable virtual override onlyRegistered{
-        if(msg.value <= 0) {revert("Amount must be Greatr then zero");}
+        require(BankUtils.isValidAmount(msg.value), "Invalid maount");
         accounts[msg.sender].balance += msg.value;
 
         accounts[msg.sender].depositTime = block.timestamp;
