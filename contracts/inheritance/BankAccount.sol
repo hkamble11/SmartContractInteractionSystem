@@ -2,8 +2,9 @@
 
 pragma solidity ^0.8.26;
 
+import "../interaction/AccountInterface.sol";
 
-contract BankAccount {
+contract BankAccount is AccountInterface{
      // Struct 
     struct Account {
         uint256 balance;
@@ -43,7 +44,7 @@ contract BankAccount {
         accounts[msg.sender] = Account(0, true, 0);       
     }
     // Deposit --- 
-    function deposit() public payable virtual onlyRegistered{
+    function deposit() public payable virtual override onlyRegistered{
         if(msg.value <= 0) {revert("Amount must be Greatr then zero");}
         accounts[msg.sender].balance += msg.value;
 
@@ -51,7 +52,7 @@ contract BankAccount {
     }
 
     // withdrawl ----
-    function withdraw(uint amount) public virtual onlyRegistered {
+    function withdraw(uint amount) public virtual override onlyRegistered {
         require(amount <=  accounts[msg.sender].balance, "Insufficient balance");
         require(amount > 0, "More then zero nned to enter");
         
@@ -63,8 +64,9 @@ contract BankAccount {
     }
 
     // checkBalance
-    function checkBalance() external view onlyRegistered returns(uint) {
-        return accounts[msg.sender].balance;
-    }
+  function checkBalance(address customer) external view override returns (uint256) {
+    require(accounts[customer].isActive, "Account not registered");
+    return accounts[customer].balance;
+}
 }
 
